@@ -191,6 +191,9 @@ html.js h2.rv.in{letter-spacing:0}
 ::selection{background:#6ea8fe;color:#0b1020}
 html{scrollbar-width:thin;scrollbar-color:#fff transparent}
 @media(prefers-reduced-motion:reduce){nav,.hero .box,.hero h1{animation:none!important}.hero h1{color:#6ea8fe}}
+.proj.cool button:hover .nm,.proj.cool button:focus-visible .nm,body.day .proj.cool button:hover .nm{color:var(--tx);transform:none;font-stretch:100%}
+.proj.cool:hover::before{opacity:0}
+#list:has(.proj.cool:hover) .proj:not(:hover){opacity:1}
 </style>
 </head>
 <body id="portfolio">
@@ -666,7 +669,9 @@ am.querySelector('.x').addEventListener('click',closeM);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&am.classList.contains('show'))closeM()});
 /* accordions */
 document.querySelectorAll('.proj>button').forEach(b=>b.addEventListener('click',()=>{
-  const p=b.parentElement,o=p.classList.toggle('open');b.setAttribute('aria-expanded',o)}));
+  const p=b.parentElement,o=p.classList.toggle('open');b.setAttribute('aria-expanded',o);
+  if(o)p.classList.remove('cool');else{b.blur();p.classList.add('cool')}}));
+document.querySelectorAll('.proj').forEach(p=>p.addEventListener('pointerleave',()=>p.classList.remove('cool')));
 })();
 document.querySelectorAll('a[href="#portfolio"]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();window.scrollTo({top:0,behavior:'smooth'});try{history.replaceState(null,'','#portfolio')}catch(_){}}));
 if(!location.hash){try{history.replaceState(null,'','#portfolio')}catch(_){}}
