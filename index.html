@@ -194,11 +194,14 @@ html{scrollbar-width:thin;scrollbar-color:#fff transparent}
 .proj.cool button:hover .nm,.proj.cool button:focus-visible .nm,body.day .proj.cool button:hover .nm{color:var(--tx);transform:none;font-stretch:100%}
 .proj.cool:hover::before{opacity:0}
 #list:has(.proj.cool:hover) .proj:not(:hover){opacity:1}
+/* copy-email button + its confirmation message */
+.fx-copy{display:block;margin:-.2rem 0 .4rem auto;background:none;border:0;font:inherit;font-size:.78rem;color:var(--dm);cursor:pointer;padding:2px 0;transition:color .2s}.fx-copy:hover{color:#6ea8fe}
+.fx-toast{position:fixed;left:50%;bottom:30px;transform:translate(-50%,24px);z-index:250;padding:10px 18px;border-radius:999px;background:rgba(20,24,40,.88);color:#fff;border:1px solid rgba(255,255,255,.18);font:600 .85rem ui-monospace,Menlo,monospace;opacity:0;pointer-events:none;transition:opacity .3s,transform .4s cubic-bezier(.34,1.56,.64,1)}.fx-toast.show{opacity:1;transform:translate(-50%,0)}
 </style>
 </head>
 <body id="portfolio">
 <nav><a class="logo" href="#portfolio">Daniel Bertocci</a>
-<div><a href="#projects">projects</a><a href="#about">about</a><a href="#contact">contact</a><button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to light theme" aria-pressed="false"><span class="toggle-icon" aria-hidden="true">☾</span><span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span></button></div></nav>
+<div><a href="#about">about</a><a href="#projects">projects</a><a href="#contact">contact</a><button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to light theme" aria-pressed="false"><span class="toggle-icon" aria-hidden="true">☾</span><span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span></button></div></nav>
 
 <header class="hero" id="hero">
   <canvas id="c" aria-label="Animated ASCII scene: a Golden Gate-style bridge at night, a garden by day"></canvas>
@@ -723,6 +726,15 @@ addEventListener('pointerdown',e=>{
 });
 /* FX18 theme-switch wipe */
 tg.addEventListener('click',()=>{const r=tg.getBoundingClientRect(),d=document.createElement('div');d.className='fx-wipe';d.style.left=(r.left+r.width/2)+'px';d.style.top=(r.top+r.height/2)+'px';d.style.background=document.body.classList.contains('day')?'#fff3c8':'#0a1030';document.body.appendChild(d);setTimeout(()=>d.remove(),900)});
+})();
+</script>
+<script>
+(function(){
+const em=document.querySelector('a[href*="mail.google.com"]');if(!em)return;
+const toastEl=document.createElement('div');toastEl.className='fx-toast';document.body.appendChild(toastEl);let tt;
+const toast=m=>{toastEl.textContent=m;toastEl.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('show'),2400)};
+const b=document.createElement('button');b.className='fx-copy';b.textContent='copy email';em.after(b);
+b.addEventListener('click',()=>{const a='bertoccidaniel.db@gmail.com';if(navigator.clipboard)navigator.clipboard.writeText(a).then(()=>toast('📋 Email copied')).catch(()=>toast('Copy blocked here: '+a));else toast(a)});
 })();
 </script>
 </body>
