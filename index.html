@@ -532,8 +532,8 @@ function buildBridgeScene(key,rows,ROFF){
      const lit=clamp(.5-((c+.5-mcx)*cw/(R*ch))*.35-((r+.5-mcy)/R)*.2+(h-.5)*.3,0,.999);
      if(crater)set(r,c,'o',pick(['#cbbf8a','#d8cc96'],h));
      else set(r,c,pick(['@','#','%'],(h*7)%1),pick(['#f4e090','#ffe9a0','#fff4c0','#fffbe0'],lit))}}
-  // Bay water: blue fading to a soft light-red reflection toward the bridge
-  const wPal=['#0a2a7a','#0e3488','#303b96','#9a526f','#d9787f'];
+  // Bay water: blue fading to violet and pink toward the bridge
+  const wPal=['#0a2a7a','#0e3488','#2a2e8a','#4a2e8c','#7a3490'];
   paint(0,.585,1,.94,(u,v,h,r,c)=>[Math.sin(c*.5+r)>.3?'~':'-',pick(wPal,clamp((v-.585)/.355,0,.999)**1.2+(h-.5)*.2)]);
   // Violet-pink horizon glow behind the city
   paint(0,.3,1,.6,(u,v,h)=>h>.7?null:[pick([':','.',';'],(h*9)%1),pick(['#2a40b0','#3a46b0','#5a4cb0','#7a52ac','#9a58a8'],clamp((v-.3)/.3,0,.999)+(h-.5)*.15)]);
@@ -664,18 +664,16 @@ function drawBridge(){
   {const pulse=.82+.18*Math.sin(t*.0018),pal=['#16308a','#1f3d9e','#2f4fb0','#4a66c4','#7a90dc','#c4d0f6'];
    for(const q of bridge.glow){const f=Math.max(0,1-(q.d-1)/2)*pulse;if(q.th>f*.95)continue;
      put(q.r,q.c,f>.62?'+':f>.3?':':'.',pal[Math.min(5,Math.floor(f*6))])}}
-  for(const s of bridge.stars){const w=Math.sin(t*.003+s.ph*2),bg=s.ph>5.4;
-    put(s.r,s.c,w>.6?(bg?'+':'*'):'.',w>.6?'#ffffff':w>-.2?'#cfe0ff':'#6f86c0');
-    if(bg&&w>.85){put(s.r,s.c-1,'-','#9ab6ff');put(s.r,s.c+1,'-','#9ab6ff')}}
+  for(const s of bridge.stars){const w=Math.sin(t*.003+s.ph*2),bright=w>.6;
+    if(bright){ctx.save();ctx.shadowColor='#dceaff';ctx.shadowBlur=5;}
+    put(s.r,s.c,bright?'*':'.',bright?'#ffffff':w>-.2?'#cfe0ff':'#6f86c0');
+    if(bright)ctx.restore()}
   for(const b of bridge.blinkers)if(Math.sin(t*.003+b.ph)>.4)put(b.r,b.c,'*','#ff2020');
   const br=Math.floor(.68*bridge.vr)+bridge.roff,bc=Math.floor(((t*.006)%(cols+24))-12),t0=Math.floor(.553*cols),t1=Math.ceil(.693*cols);
   const pb=(r,c,gl,col)=>{if(c<t0||c>t1)put(r,c,gl,col)};
   pb(br-1,bc+1,'+','#ffffff');pb(br,bc,'*','#40ff80');pb(br,bc+1,'=','#d8e0f0');pb(br,bc+2,'=','#d8e0f0');pb(br,bc+3,'*','#ff4040');pb(br+1,bc+1,':','#8aa0d8');pb(br+1,bc+2,':','#8aa0d8');
   const pc=Math.floor(cols-((t*.004)%(cols+30))+10),pr=Math.floor(.1*bridge.vr)+bridge.roff;
-  // Draw the plane without painting a fixed-color backdrop behind it. The
-  // bridge scene is redrawn every frame, so the sky can remain unchanged as
-  // the plane moves across it.
-  const putP=(r,c,gl,col)=>put(r,c,gl,col);
+  const putP=(r,c,gl,col)=>{ctx.fillStyle='#12308a';ctx.fillRect(c*cw,r*ch,cw,ch);put(r,c,gl,col)};
   putP(pr,pc,'-','#cfd8ff');putP(pr,pc+1,'=','#cfd8ff');putP(pr,pc+2,'-','#cfd8ff');if(Math.sin(t*.01)>.3)putP(pr,pc+1,'*','#ff3a3a');else putP(pr,pc,'*','#ffffff');
   bridge.cables.forEach((b,i)=>{for(let m=0;m<4;m++){const p=((t*.00015*(1+i*.2)+i*.3-m*.01)%1+1)%1;
     put(Math.round((b[1]+(b[3]-b[1])*p)*bridge.vr)+bridge.roff,Math.round((b[0]+(b[2]-b[0])*p)*cols),m?'+':'*',m?'#ffa070':'#fff0d0')}});
