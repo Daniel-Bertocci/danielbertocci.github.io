@@ -39,7 +39,7 @@ body.day nav .logo{color:#fff}
 body.day nav a,body.day .theme-toggle{color:#fff}
 body.day nav a:hover{color:#ffb454}
 body.day .hint{color:#3b5a3a}
-#c{position:absolute;inset:0;display:block;width:100%;height:100%}
+#c{position:absolute;inset:0;display:block;width:100%;height:100%;filter:saturate(1.18) brightness(1.06)}
 .hero .txt{position:absolute;left:clamp(20px,5vw,64px);top:84px;pointer-events:none;z-index:2;max-width:calc(100% - 2*clamp(20px,5vw,64px));display:flex;flex-direction:column;align-items:flex-start}
 .hero .box{width:min(390px,calc(100vw - 2*clamp(20px,5vw,64px)));position:relative;overflow:hidden;background:#fff;color-scheme:light;border:1px solid rgba(0,0,0,.18);border-radius:12px;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 .5px rgba(255,255,255,.15)}
 .bar{display:flex;align-items:center;gap:1rem;padding:8px 12px;background:linear-gradient(#f1f1f3,#e4e4e7);border-bottom:1px solid #cfcfd4}
@@ -170,7 +170,7 @@ html.js .ext a.rv{transition:opacity .9s cubic-bezier(.2,.8,.2,1) var(--d,0s),tr
 .proj{position:relative}
 @media(prefers-reduced-motion:reduce){html.js .rv{opacity:1;transform:none}nav.hide{transform:none}}
 .hero p{min-height:2.9em}
-.hero .box{transition:transform .25s ease-out;will-change:transform}
+.hero .box{transition:transform .18s ease-out,box-shadow .25s ease-out;will-change:transform;transform:perspective(900px) rotateX(var(--box-rx,0deg)) rotateY(var(--box-ry,0deg)) translateZ(0);transform-style:preserve-3d}
 ::selection{background:#6ea8fe;color:#0b1020}
 #projects .proj .more p{color:#fff!important;text-shadow:none;filter:none}
 body.day #projects .proj .more p{color:#111!important;text-shadow:none;filter:none}
@@ -470,7 +470,7 @@ function drawGarden(){
   }
   ctx.font=f0;
 }
-const FWC=[['#ff1f1f','#ff5a2a'],['#ff8c00','#ffc000'],['#ffe100','#ffb800'],['#19e650','#8aff1f'],['#1f7bff','#00d0ff'],['#ff1fd0','#b01fff']];
+const FWC=[['#ff3030','#ff7a35'],['#ff9d00','#ffe04a'],['#fff200','#ffd34d'],['#24ff62','#b9ff45'],['#36a3ff','#7df9ff'],['#ff34e6','#e88cff']];
 const fw={rockets:[],parts:[]};let nextFW=1500;
 let fwZones=[];
 function launchFW(){
@@ -483,17 +483,17 @@ function launchFW(){
 function drawFW(dt){
   if(!fw.rockets.length&&!fw.parts.length)return;
   const f0=ctx.font;ctx.font='bold '+(cw*1.6*.82*1.12)+'px ui-monospace,Menlo,Consolas,monospace';
-  const put=(x,y,gl,col,a)=>{ctx.globalAlpha=a;ctx.fillStyle=col;ctx.fillText(gl,Math.round(x)*cw,Math.round(y)*ch)};
+  const put=(x,y,gl,col,a)=>{ctx.globalAlpha=a;ctx.fillStyle=col;ctx.shadowColor=col;ctx.shadowBlur=a>.7?8:5;ctx.fillText(gl,Math.round(x)*cw,Math.round(y)*ch)};
   for(let i=fw.rockets.length-1;i>=0;i--){const r=fw.rockets[i];
     r.y-=r.v*dt;
-    if(r.y<=r.ty){const n=64,sp0=.007+Math.random()*.003;
+    if(r.y<=r.ty){const n=80,sp0=.007+Math.random()*.003;
       for(let k=0;k<n;k++){const a=k/n*Math.PI*2+Math.random()*.1,sp=sp0*(.55+Math.random()*.45);fw.parts.push({x:r.x,y:r.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp*cw/ch,life:0,max:1300+Math.random()*800,pal:r.pals[k%r.pals.length]})}
       fw.rockets.splice(i,1);continue}
     put(r.x,r.y,'|','#ffb000',1);put(r.x,r.y+1,'.','#ff8a00',.7);put(r.x,r.y+2,'.','#ff5a00',.4)}
   for(let i=fw.parts.length-1;i>=0;i--){const p=fw.parts[i];p.life+=dt;if(p.life>p.max){fw.parts.splice(i,1);continue}
     p.vy+=.0000055*dt;p.vx*=.9985;p.x+=p.vx*dt;p.y+=p.vy*dt;
     const f=p.life/p.max;put(p.x,p.y,f<.35?'*':f<.7?'+':'.',f<.5?p.pal[1]:p.pal[0],1-f*f)}
-  ctx.globalAlpha=1;ctx.font=f0}
+  ctx.globalAlpha=1;ctx.shadowBlur=0;ctx.shadowColor='transparent';ctx.font=f0}
 hero.addEventListener('pointermove',e=>{if(!day)return;const r=cv.getBoundingClientRect();garden.mo={x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height,t}});
 // ---- Night: Golden Gate tower, city across the bay, bridge deck; colored text only ----
 const BLUES=['#bfe0ff','#7ab8ff','#4aa0ff'];
@@ -565,7 +565,8 @@ function buildBridgeScene(key,rows,ROFF){
   paint(0,.52,.4,.57,(u,v,h)=>h<.85?[pick(['^','%','&','#'],(h*3)%1),pick(['#3a4cb0','#4a60c8','#2f3f9a','#5a70d8'],(h*9)%1)]:null);
   paint(0,.55,.38,.585,(u,v,h)=>h<.92?['=',v<.565?'#c8d8f0':'#8aa0c8']:null);
   for(let c=Math.floor(.02*cols);c<Math.floor(.36*cols);c++)if(hash(c,4)<.25)lamp(Math.floor(.562*rows),c,'.','#ffe8b0');
-  for(let c=Math.floor(.4*cols);c<cols;c++)if(hash(c,1)<.6)lamp(Math.floor(.565*rows),c,'o',pick(['#ff8a2a','#ffb347'],hash(c,2)));
+  // Solid row of = closing off the base of the city
+  for(let c=0;c<cols;c++)set(Math.min(rows-1,Math.ceil(.58*rows)),c,'=',pick(['#9ab0ff','#c8d8f0','#8aa0c8'],hash(c,3)));
   // Dark hillside in the bottom-left corner
   paint(0,.79,.5,1,(u,v,h)=>v<.8+.2*(u/.5)?null:(v<.815+.2*(u/.5))?['/',pick(['#4a4a7a','#3a3a6a'],h)]:[pick(['%','#','&','8'],h),pick(['#1a1a2a','#0e0e18','#222035'],(h*7)%1)]);
   // Suspender cables, then the four main cables
@@ -609,7 +610,9 @@ function buildBridgeScene(key,rows,ROFF){
   const lampsF=lamps.filter(l=>g[l.r]&&g[l.r][l.c]===g0[l.r][l.c]&&k[l.r][l.c]===k0[l.r][l.c]&&k[l.r][l.c]!=='#e8301c'&&k[l.r][l.c]!=='#ff3a1a');
   const wl=Math.floor(.585*rows),refl=[],spark=[];
   for(const l of lampsF){if(l.r>=wl||l.r<.3*rows||hash(l.c*3,l.r*5)>.3)continue;
-    const rr=wl+1+Math.round((wl-l.r)*.5);if(rr<rows*.9)refl.push({c:l.c,r:rr,col:l.col,ph:l.ph,a:1})}
+    const rr=wl+1+Math.round((wl-l.r)*.5);if(rr>=rows*.9)continue;
+    let clear=true;for(let dr=0;dr<=1&&clear;dr++)for(let dc=-2;dc<=2;dc++){const rw=g[rr+dr],cc=l.c+dc;if(!rw||cc<0||cc>=cols||!((rw[cc]==='~'||rw[cc]==='-')&&wPal.includes(k[rr+dr][cc]))){clear=false;break}}
+    if(clear)refl.push({c:l.c,r:rr,col:l.col,ph:l.ph,a:1})}
   for(let r=Math.floor(.6*rows);r<Math.floor(.88*rows);r++)for(let c=0;c<cols;c++)if(hash(c+13,r+5)>.955&&(g[r][c]==='~'||g[r][c]==='-'))spark.push({r,c,ph:hash(c,r)*6.28});
   const sh=a=>a.map(x=>({...x,r:x.r+ROFF}));
   const glowF=glow.filter(x=>k[x.r][x.c]===''||skyPal.includes(k[x.r][x.c]));
@@ -629,9 +632,14 @@ function drawBridge(){
   ctx.drawImage(bridge.cv,0,0,W,H);
   const f0=ctx.font;ctx.font='bold '+(cw*1.6*.82*1.12)+'px ui-monospace,Menlo,Consolas,monospace';
   const put=(r,c,gl,col)=>{ctx.fillStyle=col;ctx.fillText(gl,c*cw,r*ch)};
-  for(const l of bridge.lamps){const w=Math.sin(t*.005+l.ph*3);if(w<-.9){ctx.globalAlpha=.5;put(l.r,l.c,l.gl,l.col);ctx.globalAlpha=1;continue}
+  for(const l of bridge.lamps){const w=Math.sin(t*.005+l.ph*3);
+    ctx.clearRect(l.c*cw,l.r*ch,cw,ch);
+    if(l.gl==='o'){ctx.save();ctx.shadowColor=l.col;ctx.shadowBlur=9;put(l.r,l.c,l.gl,l.col);put(l.r,l.c,l.gl,l.col);ctx.restore();continue}
+    const flashing=BLUES.includes(l.col)?w>.7:w>.85;
+    if(flashing){ctx.save();ctx.shadowColor=l.col;ctx.shadowBlur=4;}
     if(BLUES.includes(l.col)){w>.7?put(l.r,l.c,'*','#ffffff'):w>.35?put(l.r,l.c,'+','#9ad0ff'):put(l.r,l.c,l.gl,l.col)}
-    else w>.85?put(l.r,l.c,'*','#ffffff'):put(l.r,l.c,l.gl,l.col)}
+    else w>.85?put(l.r,l.c,'*','#ffffff'):put(l.r,l.c,l.gl,l.col);
+    if(flashing)ctx.restore();}
   ctx.globalAlpha=1;
   {const wl=Math.floor(.6*bridge.vr)+bridge.roff,we=Math.floor(.78*bridge.vr)+bridge.roff;
    if(bridge.moonC>0)for(let r=wl;r<we;r++){const f=1-(r-wl)/(we-wl),sp=1+(r-wl)*.12;
@@ -761,6 +769,23 @@ function upd(){tick=false;const y=scrollY,max=document.documentElement.scrollHei
     if(y<80)nav.classList.remove('hide')}}
 addEventListener('scroll',()=>{if(!tick){tick=true;requestAnimationFrame(upd)}},{passive:true});
 addEventListener('resize',upd);upd();
+})();
+</script>
+<script>
+(function(){
+  const hero=document.getElementById('hero'),box=hero&&hero.querySelector('.box');
+  if(!hero||!box||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  hero.addEventListener('pointermove',e=>{
+    const r=box.getBoundingClientRect();
+    const x=(e.clientX-(r.left+r.width/2))/Math.max(r.width/2,1);
+    const y=(e.clientY-(r.top+r.height/2))/Math.max(r.height/2,1);
+    box.style.setProperty('--box-rx',Math.max(-7,Math.min(7,-y*7))+'deg');
+    box.style.setProperty('--box-ry',Math.max(-9,Math.min(9,x*9))+'deg');
+  });
+  hero.addEventListener('pointerleave',()=>{
+    box.style.setProperty('--box-rx','0deg');
+    box.style.setProperty('--box-ry','0deg');
+  });
 })();
 </script>
 <script>
