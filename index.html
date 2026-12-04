@@ -172,7 +172,24 @@ html.js .ext a.rv{transition:opacity .9s cubic-bezier(.2,.8,.2,1) var(--d,0s),tr
 .hero p{min-height:2.9em}
 .hero .box{transition:transform .25s ease-out;will-change:transform}
 ::selection{background:#6ea8fe;color:#0b1020}
-#projects .proj .more p,body.day #projects .proj .more p{color:#fff!important;text-shadow:none;filter:none}
+#projects .proj .more p{color:#fff!important;text-shadow:none;filter:none}
+body.day #projects .proj .more p{color:#111!important;text-shadow:none;filter:none}
+#projects .proj .more p{width:calc(100% - 2.2rem);max-width:none;box-sizing:border-box}
+#projects .proj .more p{font-size:1rem;line-height:1.75;letter-spacing:.01em;padding-left:1rem;border-left:2px solid var(--lamp)}
+#projects .proj .more p{border-left-color:#6ea8fe}
+body.day #projects .proj .more p{border-left-color:#a8c97f}
+body.day #projects,body.day #projects *{color:#000!important;text-shadow:none!important}
+#projects .proj button:hover .nm,#projects .proj button:focus-visible .nm{color:#6ea8fe!important;text-shadow:0 0 10px rgba(110,168,254,.7)!important}
+body.day #projects .proj button:hover .nm,body.day #projects .proj button:focus-visible .nm{color:#a8c97f!important;text-shadow:0 0 10px rgba(168,201,127,.75)!important}
+#projects .proj{position:relative;overflow:visible}
+#projects .proj>button{position:relative;isolation:isolate;z-index:1}
+#projects .proj>button::before{content:"";position:absolute;z-index:0;pointer-events:none;top:0;left:-1.25rem;right:0;bottom:0;opacity:0;background:radial-gradient(260px 72px at var(--mx,50%) var(--my,50%),rgba(110,168,254,.3),rgba(110,168,254,.12) 38%,transparent 76%);-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 8%,#000 92%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0%,#000 8%,#000 92%,transparent 100%);transition:opacity .2s ease}
+#projects .proj:hover>button::before,#projects .proj:has(>button:focus-visible)>button::before{opacity:1}
+body.day #projects .proj>button::before{background:radial-gradient(260px 72px at var(--mx,50%) var(--my,50%),rgba(168,201,127,.3),rgba(168,201,127,.12) 38%,transparent 76%)}
+#projects .proj>button>*{position:relative;z-index:1}
+#projects .proj>.more{position:relative;z-index:1}
+#projects .proj>button:hover .pl,#projects .proj>button:focus-visible .pl{animation:projectIconSpin .65s cubic-bezier(.2,.8,.2,1)}
+@keyframes projectIconSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
 html{scrollbar-width:thin;scrollbar-color:#fff transparent}
 @media(prefers-reduced-motion:reduce){nav,.hero .box,.hero h1{animation:none!important}.hero h1{color:#6ea8fe}}
 /* copy-email button + its confirmation message */
@@ -709,6 +726,11 @@ document.querySelectorAll('.proj>button').forEach(b=>b.addEventListener('click',
   const p=b.parentElement,o=p.classList.toggle('open');b.setAttribute('aria-expanded',o);
   if(o)p.dataset.openScroll=String(scrollY);else delete p.dataset.openScroll;
   if(o)p.classList.remove('cool');else{b.blur();p.classList.add('cool')}}));
+document.querySelectorAll('.proj').forEach(p=>p.addEventListener('pointermove',e=>{
+  const r=p.getBoundingClientRect();
+  p.style.setProperty('--mx',(e.clientX-r.left)+'px');
+  p.style.setProperty('--my',(e.clientY-r.top)+'px');
+}));
 if('IntersectionObserver' in window){
   const projectObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{
     if(!entry.isIntersecting)closeProject(entry.target);
